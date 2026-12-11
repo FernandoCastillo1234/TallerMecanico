@@ -40,5 +40,10 @@ public class Main {
             System.out.println("El cliente 999 no existe, no se guarda nada");
         }
         System.out.println("-".repeat(80));
+
+        System.out.println("H5 facturacionPorCliente");
+        jdbcService.facturacionPorCliente()
+                .forEach((id, total) -> System.out.println("Cliente " + id + ": " + total + " €"));
+        System.out.println("-".repeat(80));
     }
 }

@@ -12,7 +12,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -63,6 +65,26 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public Map<Integer, BigDecimal> facturacionPorCliente() {
+        // LinkedHashMap para mantener el orden por id
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+        // LEFT JOIN para que salgan también los clientes sin citas con 0
+        String sql = """
+                select c.id, coalesce(sum(ci.importe), 0) as total
+                from cliente c left join cita ci on ci.cliente_id = c.id
+                group by c.id order by c.id""";
+        try (Connection conn = ds.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return facturacion;
     }
 
     private boolean existeCliente(Connection conn, String nombre, String personaContacto) throws SQLException {
