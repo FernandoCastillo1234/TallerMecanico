@@ -47,4 +47,22 @@ public class HibernateService {
             throw new RuntimeException("Error al buscar el cliente", e);
         }
     }
+
+    public void moverCita(Integer idCita, Integer idClienteDestino) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            Cita cita = session.find(Cita.class, idCita);
+            Cliente destino = session.find(Cliente.class, idClienteDestino);
+            if (cita == null) throw new IllegalArgumentException("No existe la cita " + idCita);
+            if (destino == null) throw new IllegalArgumentException("No existe el cliente " + idClienteDestino);
+
+            cita.getCliente().removeCita(cita);
+            destino.addCita(cita);
+            tx.commit();
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            throw new RuntimeException("Error al mover la cita", e);
+        }
+    }
 }

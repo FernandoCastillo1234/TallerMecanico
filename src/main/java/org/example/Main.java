@@ -76,5 +76,12 @@ public class Main {
         System.out.println("H7 buscarFichaCompleta");
         hibernateService.buscarFichaCompleta(nuevo.getId()).ifPresent(System.out::println);
         System.out.println("-".repeat(80));
+
+        System.out.println("H8 moverCita");
+        hibernateService.moverCita(cita2.getId(), 1);
+        System.out.println("Cita " + cita2.getId() + " movida al cliente 1");
+        hibernateService.buscarFichaCompleta(1).ifPresent(System.out::println);
+        hibernateService.buscarFichaCompleta(nuevo.getId()).ifPresent(System.out::println);
+        System.out.println("-".repeat(80));
     }
 }
