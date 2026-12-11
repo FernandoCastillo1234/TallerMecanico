@@ -1,0 +1,84 @@
+package org.example.jdbc;
+
+import org.example.ficheros.CitaJson;
+import org.example.ficheros.ClienteJson;
+
+import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.List;
+
+public class JdbcService {
+
+    private final DataSource ds;
+
+    public JdbcService(DataSource ds) {
+        this.ds = ds;
+    }
+
+    public int importarClientes(List<ClienteJson> clientes) {
+        int insertados = 0;
+        try (Connection conn = ds.getConnection()) {
+            for (ClienteJson cliente : clientes) {
+                if (!existeCliente(conn, cliente.nombre(), cliente.personaContacto())) {
+                    int idCliente = insertarCliente(conn, cliente);
+                    for (CitaJson cita : cliente.citas()) {
+                        insertarCita(conn, idCliente, cita.fecha(), cita.motivo(), cita.importe());
+                    }
+                    insertados++;
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return insertados;
+    }
+
+    private boolean existeCliente(Connection conn, String nombre, String personaContacto) throws SQLException {
+        String sql = "select count(*) from cliente where nombre = ? and persona_contacto = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.setString(2, personaContacto);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        }
+    }
+
+    private int insertarCliente(Connection conn, ClienteJson cliente) throws SQLException {
+        String sql = """
+                insert into cliente (nombre, tipo, fecha_alta, persona_contacto, telefono_contacto, ultima_cita)
+                values (?, ?, ?, ?, ?, ?)""";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, cliente.nombre());
+            ps.setString(2, cliente.tipo());
+            ps.setDate(3, cliente.fechaAlta() == null ? null : Date.valueOf(cliente.fechaAlta()));
+            ps.setString(4, cliente.personaContacto());
+            ps.setString(5, cliente.telefonoContacto());
+            ps.setDate(6, cliente.ultimaCita() == null ? null : Date.valueOf(cliente.ultimaCita()));
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    private void insertarCita(Connection conn, Integer idCliente, LocalDate fecha, String motivo, BigDecimal importe) throws SQLException {
+        String sql = "insert into cita (fecha, motivo, importe, cliente_id) values (?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(fecha));
+            ps.setString(2, motivo);
+            ps.setBigDecimal(3, importe);
+            ps.setInt(4, idCliente);
+            ps.executeUpdate();
+        }
+    }
+}
