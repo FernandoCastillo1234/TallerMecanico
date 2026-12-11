@@ -92,5 +92,8 @@ public class Main {
                     cita.getImporte(), cita.getCliente().getNombre(), cita.getCliente().getPersonaContacto()));
         }
         System.out.println("-".repeat(80));
+
+        SessionFactoryProvider.getSessionFactory().close();
+        System.out.println("Fin de las pruebas");
     }
 }
