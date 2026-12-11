@@ -2,6 +2,10 @@ package org.example;
 
 import org.example.ficheros.ClienteJson;
 import org.example.ficheros.FicherosService;
+import org.example.hibernate.Cita;
+import org.example.hibernate.Cliente;
+import org.example.hibernate.HibernateService;
+import org.example.hibernate.SessionFactoryProvider;
 import org.example.jdbc.DataSourceFactory;
 import org.example.jdbc.JdbcService;
 
@@ -14,6 +18,7 @@ public class Main {
     static void main() {
         FicherosService ficherosService = new FicherosService();
         JdbcService jdbcService = new JdbcService(DataSourceFactory.getDataSource());
+        HibernateService hibernateService = new HibernateService(SessionFactoryProvider.getSessionFactory());
 
         System.out.println("H1 leerClientes");
         List<ClienteJson> clientes = ficherosService.leerClientes("clientes.json");
@@ -44,6 +49,28 @@ public class Main {
         System.out.println("H5 facturacionPorCliente");
         jdbcService.facturacionPorCliente()
                 .forEach((id, total) -> System.out.println("Cliente " + id + ": " + total + " €"));
+        System.out.println("-".repeat(80));
+
+        System.out.println("H6 guardarClienteConCitas");
+        Cliente nuevo = new Cliente();
+        nuevo.setNombre("Hermanos Pardo");
+        nuevo.setTipo("Empresa");
+        nuevo.setFechaAlta(LocalDate.of(2026, 12, 11));
+        nuevo.setPersonaContacto("Luis Pardo");
+        nuevo.setTelefonoContacto("611222333");
+        Cita cita1 = new Cita();
+        cita1.setFecha(LocalDate.of(2025, 3, 5));
+        cita1.setMotivo("Cambio de aceite");
+        cita1.setImporte(new BigDecimal("70.00"));
+        nuevo.addCita(cita1);
+        Cita cita2 = new Cita();
+        cita2.setFecha(LocalDate.of(2026, 12, 11));
+        cita2.setMotivo("Cambio de correa de distribución");
+        cita2.setImporte(new BigDecimal("520.00"));
+        nuevo.addCita(cita2);
+        nuevo.setUltimaCita(cita2.getFecha());
+        hibernateService.guardarClienteConCitas(nuevo);
+        System.out.println("Guardado el cliente " + nuevo.getId() + " con " + nuevo.getCitas().size() + " citas");
         System.out.println("-".repeat(80));
     }
 }
