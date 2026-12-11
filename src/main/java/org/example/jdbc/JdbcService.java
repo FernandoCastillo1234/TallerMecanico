@@ -40,6 +40,31 @@ public class JdbcService {
         return insertados;
     }
 
+    public void registrarCita(Integer idCliente, LocalDate fecha, String motivo, BigDecimal importe) {
+        try (Connection conn = ds.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                insertarCita(conn, idCliente, fecha, motivo, importe);
+                String sql = "update cliente set ultima_cita = ? where id = ?";
+                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                    ps.setDate(1, Date.valueOf(fecha));
+                    ps.setInt(2, idCliente);
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("No existe el cliente " + idCliente);
+                    }
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw new RuntimeException(e);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private boolean existeCliente(Connection conn, String nombre, String personaContacto) throws SQLException {
         String sql = "select count(*) from cliente where nombre = ? and persona_contacto = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {

@@ -5,6 +5,7 @@ import org.example.ficheros.FicherosService;
 import org.example.jdbc.DataSourceFactory;
 import org.example.jdbc.JdbcService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -28,6 +29,16 @@ public class Main {
         System.out.println("H3 importarClientes");
         System.out.println("Primera importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
         System.out.println("Segunda importación: " + jdbcService.importarClientes(clientes) + " clientes insertados");
+        System.out.println("-".repeat(80));
+
+        System.out.println("H4 registrarCita");
+        jdbcService.registrarCita(1, LocalDate.of(2026, 12, 11), "Cambio de luces", new BigDecimal("60.00"));
+        System.out.println("Cita registrada para el cliente 1");
+        try {
+            jdbcService.registrarCita(999, LocalDate.of(2026, 12, 11), "Cita imposible", new BigDecimal("10.00"));
+        } catch (RuntimeException e) {
+            System.out.println("El cliente 999 no existe, no se guarda nada");
+        }
         System.out.println("-".repeat(80));
     }
 }
