@@ -4,6 +4,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 public class HibernateService {
@@ -63,6 +65,22 @@ public class HibernateService {
         } catch (Exception e) {
             if (tx.isActive()) tx.rollback();
             throw new RuntimeException("Error al mover la cita", e);
+        }
+    }
+
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        Session session = sf.getCurrentSession();
+        Transaction tx = session.beginTransaction();
+        try {
+            List<Cita> citas = session.createQuery(
+                            "from Cita c where c.importe > :importe order by c.importe desc", Cita.class)
+                    .setParameter("importe", importeMinimo)
+                    .getResultList();
+            tx.commit();
+            return citas;
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            throw new RuntimeException("Error al buscar las citas", e);
         }
     }
 }

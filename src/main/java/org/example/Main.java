@@ -83,5 +83,14 @@ public class Main {
         hibernateService.buscarFichaCompleta(1).ifPresent(System.out::println);
         hibernateService.buscarFichaCompleta(nuevo.getId()).ifPresent(System.out::println);
         System.out.println("-".repeat(80));
+
+        System.out.println("H9 citasCaras");
+        List<Cita> caras = hibernateService.citasCaras(new BigDecimal("200"));
+        // El cliente de cada cita se puede leer aquí porque en Cita la relación es EAGER y se carga junto a la cita
+        for (Cita cita : caras) {
+            System.out.println("%s | %-35s | %8s € | %s (%s)".formatted(cita.getFecha(), cita.getMotivo(),
+                    cita.getImporte(), cita.getCliente().getNombre(), cita.getCliente().getPersonaContacto()));
+        }
+        System.out.println("-".repeat(80));
     }
 }
